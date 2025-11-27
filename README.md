@@ -37,7 +37,7 @@ ansible_ssh_private_key_file=~/.ssh/id_ed25519
 ## How to Run
 
 ```bash
-ansible-playbook -i inventory/hosts.ini playbook.yml
+ansible-playbook -i postgresql/inventory/hosts.ini playbook.yml
 ```
 
 ## Configuration Variables
