@@ -1,0 +1,3 @@
+ansible>=2.15
+psycopg2-binary
+community.postgresql

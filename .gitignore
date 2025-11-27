@@ -1,0 +1,9 @@
+inventory/hosts.ini
+*.pyc
+__pycache__/
+*.retry
+*.swp
+*.swo
+.env
+.venv
+.vscode

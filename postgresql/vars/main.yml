@@ -1,0 +1,13 @@
+postgres_version: 18
+
+postgres_listen_address: "0.0.0.0"
+postgres_port: 5432
+
+postgressql_conf_path: "/etc/postgresql/{{postgres_version}}/main/postgresql.conf"
+
+postgres_user: "myuser"
+postgres_password: "mypassword"
+postgres_db: "mydb"
+
+postgres_key_path: "/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc"
+postgres_repo_file: "/etc/apt/sources.list.d/pgdg.list"

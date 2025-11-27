@@ -1,0 +1,79 @@
+---
+# 1) Create directory for key
+- name: Create directory for PostgresSQL repository keys
+  file:
+    path: /usr/share/postgresql-common/pgdg
+    state: directory
+
+# 2) Download PostgreSQL signing key
+- name: Download PostgreSQL signing key
+  get_url:
+    url: https://www.postgresql.org/media/keys/ACCC4CF8.asc
+    dest: "{{ postgres_key_path }}"
+
+# 3) Add PostgreSQL APT repository
+- name: Add PostgreSQL APT repository
+  copy:
+    dest: "{{ postgres_repo_file }}"
+    content: |
+      deb [signed-by={{ postgres_key_path }}] https://apt.postgresql.org/pub/repos/apt {{ ansible_distribution_release }}-pgdg main
+
+# 4) Update apt cache
+- name: Update apt cache
+  apt:
+    update_cache: yes
+
+# 5) Install PostgreSQL
+- name: Install PostgreSQL {{ postgres_version }}
+  apt:
+    name: "postgresql-{{ postgres_version }}"
+    state: present
+    update_cache: true
+
+# 6) Create cluster if missing
+- name: Ensure PostgreSQL cluster exists
+  command: pg_createcluster {{ postgres_version }} main
+  args:
+    creates: "/etc/postgresql/{{ postgres_version }}/main"
+
+# 7) Install psycopg2 dependency
+- name: Install psycopg2 dependency for PostgreSQL modules
+  apt:
+    name: python3-psycopg2
+    state: present
+
+# 8) Apply postgresql.conf
+- name: Apply postgresql.conf template
+  template:
+    src: postgresql.conf.j2
+    dest: "/etc/postgresql/{{ postgres_version }}/main/postgresql.conf"
+  notify: Restart PostgreSQL
+
+# 9) Start PostgreSQL service
+- name: Ensure PostgreSQL service is running
+  service:
+    name: postgresql
+    state: started
+    enabled: true
+
+# 10) Wait for service socket
+- name: Wait for PostgreSQL socket to become available
+  wait_for:
+    path: /var/run/postgresql/.s.PGSQL.5432
+    timeout: 25
+
+# 11) Create user
+- name: Create PostgreSQL user
+  become: true
+  become_user: postgres
+  community.postgresql.postgresql_user:
+    name: "{{ postgres_user }}"
+    password: "{{ postgres_password }}"
+
+# 12) Create database
+- name: Create PostgreSQL database
+  become: true
+  become_user: postgres
+  community.postgresql.postgresql_db:
+    name: "{{ postgres_db }}"
+    owner: "{{ postgres_user }}"                  

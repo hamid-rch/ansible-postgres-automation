@@ -1,0 +1,15 @@
+---
+- name: Install and Configure PostgreSQL
+  hosts: large
+  become: yes
+  vars_files:
+    - vars/main.yml
+
+  tasks:
+    - include_tasks: tasks/install.yml
+
+  handlers:
+    - name: Restart PostgreSQL
+      service:
+        name: postgresql
+        state: restarted
