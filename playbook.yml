@@ -3,10 +3,10 @@
   hosts: large
   become: yes
   vars_files:
-    - vars/main.yml
+    - postgresql/vars/main.yml
 
   tasks:
-    - include_tasks: tasks/install.yml
+    - include_tasks: postgresql/tasks/install.yml
 
   handlers:
     - name: Restart PostgreSQL
