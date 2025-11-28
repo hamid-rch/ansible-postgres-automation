@@ -52,7 +52,7 @@ See `vars/main.yml` for:
 
 ## Templates
 
-`templates/postgresql.conf.j2` is applied to:
+`postgresql/templates/postgresql.conf.j2` is applied to:
 
 ```
 /etc/postgresql/<version>/main/postgresql.conf
